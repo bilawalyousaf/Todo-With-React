@@ -1,4 +1,4 @@
-import react, { useState } from "react";
+import react, { useEffect, useState } from "react";
 import "./style.scss";
 import moment from "moment";
 import { FaTrash, FaEdit } from "react-icons/fa";
@@ -6,8 +6,17 @@ import { FaTrash, FaEdit } from "react-icons/fa";
 const App = () => {
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
-
   const [todos, setTodos] = useState([])
+
+  useEffect(() => {
+    get_todos()
+  }, [])
+
+  const get_todos = () => {
+    const localTodos = JSON.parse(localStorage.getItem("todos")) || []
+    setTodos(localTodos)
+
+  }
 
   const create_todo = (e) => {
     e.preventDefault()
@@ -23,7 +32,11 @@ const App = () => {
       createdAt: new Date().getTime()
     }
 
+  localStorage.setItem("todos", JSON.stringify([newTodo, ...todos]))
+
     setTodos([newTodo, ...todos])
+    setTitle("")
+    setDescription("")
     e.target.reset()
   }
 
@@ -31,6 +44,7 @@ const App = () => {
     const filteredTodos = todos.filter((todo) => {
       return todo.createdAt !== time
     })
+    localStorage.setItem("todos",JSON.stringify(filteredTodos))
     setTodos(filteredTodos)
   }
 
@@ -54,6 +68,8 @@ const App = () => {
         }
         : todo
     })
+
+    localStorage.setItem("todos", JSON.stringify(updatedTodos))
     setTodos(updatedTodos)
 
   }
